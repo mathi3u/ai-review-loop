@@ -38,10 +38,21 @@ implementation. Fable loops Sol until the work meets the bar.
 |------|-----|---------|
 | **A Claude coding agent (Fable 5)** | Runs the skill and plays the boss role. | e.g. [Claude Code](https://www.anthropic.com/claude-code) |
 | **OpenAI Codex CLI** (`codex`) | Drives GPT-5.6 Sol, the worker that writes the code. | [`github.com/openai/codex`](https://github.com/openai/codex) |
+| **Codex plugin for Claude Code** | Exposes the `/codex:*` commands (`/codex:setup`, `/codex:review`, `/codex:adversarial-review`) used by the review passes. | [`github.com/openai/codex-plugin-cc`](https://github.com/openai/codex-plugin-cc) |
 | **git** | The boss reviews by reading diffs; the worker sandbox needs a clean baseline. | preinstalled on most systems |
 
 You'll also need auth for the Codex CLI (ChatGPT login or an OpenAI API key). The worker model id is
-`gpt-5.6-sol`.
+`gpt-5.6-sol`. Install the Codex plugin from inside Claude Code:
+
+```
+/plugin marketplace add openai/codex-plugin-cc
+/plugin install codex@openai-codex
+/reload-plugins
+/codex:setup
+```
+
+The plugin delegates through the same global `codex` binary, so the raw `codex exec` calls in
+`SKILL.md` work with or without it, it just adds the `/codex:*` slash commands the review steps use.
 
 ## Install (as a Claude Code skill)
 
@@ -69,7 +80,8 @@ The full playbook lives in **[`SKILL.md`](./SKILL.md)**. The short version:
    files to touch, explicit non-goals.
 3. **Critique:** Sol adversarially attacks the plan; Fable folds in every legitimate objection.
 4. **Build:** Sol implements tests-first with `codex exec -s workspace-write`.
-5. **Review:** Fable reads the actual `git diff` against the plan. No trust in self-reports.
+5. **Review:** `/codex:review` for a native pass, then Fable reads the actual `git diff` against the
+   plan. No trust in self-reports.
 6. **Loop:** not there yet? Resume Sol's session with numbered fixes. Repeat 4 and 5.
 7. **Report:** spec, what was built, how many rounds, what's shippable vs deferred.
 

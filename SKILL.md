@@ -32,7 +32,11 @@ The token saving is the bonus, not the point.
 ## Preflight
 
 1. **Codex ready?** Run `codex --version`. If it fails, install the [OpenAI Codex CLI](https://github.com/openai/codex)
-   and authenticate it (ChatGPT auth or an API key), then retry.
+   and authenticate it (ChatGPT auth or an API key), then retry. **Recommended:** also install the
+   [Codex plugin for Claude Code](https://github.com/openai/codex-plugin-cc), which exposes the `/codex:*`
+   slash commands used below (`/codex:setup` to verify, `/codex:review` and `/codex:adversarial-review`
+   for the review passes). It delegates through the same global `codex` binary, so the raw `codex exec`
+   commands here work with or without it.
 2. **Sol reachable?** The worker model is `gpt-5.6-sol` on ChatGPT auth. A dedicated codex **profile**
    pinned to `gpt-5.6-sol` plus high reasoning effort is recommended for the think/review steps; keep your
    everyday codex default cheap and opt into Sol explicitly per call. Never change the global default here.
@@ -69,6 +73,8 @@ codex exec --model gpt-5.6-sol -c model_reasoning_effort=high --skip-git-repo-ch
 ```
 
 Fold every legitimate objection into PLAN.md yourself. You own the plan; Sol only pressure-tests it.
+(Once code exists, `/codex:adversarial-review` from the Codex plugin is the natural tool for the same
+job on the diff; here, pre-code, the raw `codex exec` call above critiques the plan text.)
 
 ### 4. Hand the build to Sol
 
@@ -97,8 +103,8 @@ if you didn't capture the id.)
 
 Two passes, both recommended:
 
-1. **Native reviewer (optional):** if your codex setup has a review command, run it (in the background for
-   anything larger than ~2 files).
+1. **Native reviewer:** run `/codex:review` (or `/codex:adversarial-review` to steer it harder) from the
+   Codex plugin, in the background for anything larger than ~2 files.
 2. **Read the diff yourself:** `git -C "<project-dir>" diff` (and inspect untracked files). Do NOT trust
    the build report. Verify against PLAN.md: does it do what was asked, are the tests real and passing, is
    anything faked, stubbed, or silently descoped? Apply the quality standards you'd apply to your own work.
