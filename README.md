@@ -1,15 +1,16 @@
 # ai-review-loop
 
-**A cross-AI adversarial build loop: a Claude model plans and reviews, an OpenAI model builds.**
+**A cross-AI adversarial build loop: Fable 5 plans and reviews, GPT-5.6 Sol builds.**
 
-Two models from rival labs pressure-test each other on a real coding task. The Claude side is the
-**boss**: it interviews you, writes the plan, adversarially critiques it, and reviews every diff. The
-OpenAI side (driven through the [Codex CLI](https://github.com/openai/codex)) is the **worker**: it
-writes the tests and the implementation. The boss loops the worker until the work meets the bar.
+Two frontier models from rival labs pressure-test each other on a real coding task. **Fable 5**
+(Anthropic's best-in-class coding model) is the **boss**: it interviews you, writes the plan,
+adversarially critiques it, and reviews every diff. **GPT-5.6 Sol** (OpenAI, driven through the
+[Codex CLI](https://github.com/openai/codex)) is the **worker**: it writes the tests and the
+implementation. Fable loops Sol until the work meets the bar.
 
 ```
-  Claude (boss)                         OpenAI worker (codex exec)
-  =============                         ==========================
+  Fable 5 (boss)                        GPT-5.6 Sol (worker, codex exec)
+  ==============                        ================================
   1. interview you
   2. write PLAN.md      ---- critique --->  adversarially break the plan
                         <--- objections ---
@@ -22,24 +23,25 @@ writes the tests and the implementation. The boss loops the worker until the wor
 
 ## Why
 
-- **Two independent perspectives.** The model that plans is not the model that builds, and it reviews
-  the builder's work with a skeptic's eye. Plausible-but-wrong code has a harder time surviving.
+- **Best model for each job.** Fable is the sharper planner and reviewer; Sol does the heavy build work.
+  The model that plans is not the model that builds, and it reviews the builder's work with a skeptic's
+  eye, so plausible-but-wrong code has a harder time surviving.
 - **Cheaper heavy lifting.** The token-expensive build/fix cycles run on the OpenAI (ChatGPT-auth)
-  side, so a Claude subscription isn't burned on raw code generation. The Claude side only plans and
-  reviews. Token saving is the bonus; the quality gate is the point.
+  side, so a Claude subscription isn't burned on raw code generation. Fable only plans and reviews.
+  Token saving is the bonus; the quality gate is the point.
 - **The boss trusts nothing it hasn't read.** A green test report over a faked test is treated as a
-  failure, not a pass. Every diff is read against the plan before it's accepted.
+  failure, not a pass. Fable reads every diff against the plan before accepting it.
 
 ## Requirements
 
 | Tool | Why | Install |
 |------|-----|---------|
-| **A Claude coding agent** | Runs the skill and plays the boss role. | e.g. [Claude Code](https://www.anthropic.com/claude-code) |
-| **OpenAI Codex CLI** (`codex`) | Drives the worker model that writes the code. | [`github.com/openai/codex`](https://github.com/openai/codex) |
+| **A Claude coding agent (Fable 5)** | Runs the skill and plays the boss role. | e.g. [Claude Code](https://www.anthropic.com/claude-code) |
+| **OpenAI Codex CLI** (`codex`) | Drives GPT-5.6 Sol, the worker that writes the code. | [`github.com/openai/codex`](https://github.com/openai/codex) |
 | **git** | The boss reviews by reading diffs; the worker sandbox needs a clean baseline. | preinstalled on most systems |
 
-You'll also need auth for the Codex CLI (ChatGPT login or an OpenAI API key) and a worker model id to
-pass to `codex` (for example `gpt-5-codex`).
+You'll also need auth for the Codex CLI (ChatGPT login or an OpenAI API key). The worker model id is
+`gpt-5.6-sol`.
 
 ## Install (as a Claude Code skill)
 
@@ -62,13 +64,13 @@ on a build.
 
 The full playbook lives in **[`SKILL.md`](./SKILL.md)**. The short version:
 
-1. **Interview:** the boss resolves every open question before any code.
-2. **Plan:** the boss writes `PLAN.md`: goal, measurable "done", ordered steps, tests-first strategy,
+1. **Interview:** Fable resolves every open question before any code.
+2. **Plan:** Fable writes `PLAN.md`: goal, measurable "done", ordered steps, tests-first strategy,
    files to touch, explicit non-goals.
-3. **Critique:** the worker adversarially attacks the plan; the boss folds in every legitimate objection.
-4. **Build:** the worker implements tests-first with `codex exec -s workspace-write`.
-5. **Review:** the boss reads the actual `git diff` against the plan. No trust in self-reports.
-6. **Loop:** not there yet? Resume the worker's session with numbered fixes. Repeat 4 and 5.
+3. **Critique:** Sol adversarially attacks the plan; Fable folds in every legitimate objection.
+4. **Build:** Sol implements tests-first with `codex exec -s workspace-write`.
+5. **Review:** Fable reads the actual `git diff` against the plan. No trust in self-reports.
+6. **Loop:** not there yet? Resume Sol's session with numbered fixes. Repeat 4 and 5.
 7. **Report:** spec, what was built, how many rounds, what's shippable vs deferred.
 
 ### Two gotchas worth knowing up front
@@ -78,12 +80,12 @@ The full playbook lives in **[`SKILL.md`](./SKILL.md)**. The short version:
 - **`codex exec resume` does not accept `-s`.** On resume, pass write access as
   `-c sandbox_mode="workspace-write"` instead.
 
-## Configuring the models
+## Swapping the models
 
-`SKILL.md` is written generically so you can swap in whichever Claude/OpenAI pairing you run. It was
-built and tested with a Claude Opus-class model as the boss and a `gpt-5.x` worker via `codex exec`.
-Point the `--model` flag at your worker of choice, and keep your everyday codex default cheap by opting
-into the stronger model per call rather than changing the global default.
+The loop was built and tested with **Fable 5** as the boss and **GPT-5.6 Sol** (`gpt-5.6-sol`) as the
+worker, but the pattern holds for any capable Claude/OpenAI pairing. Point the `--model` flag at your
+worker of choice, and keep your everyday codex default cheap by opting into the stronger model per call
+rather than changing the global default.
 
 ## License
 
